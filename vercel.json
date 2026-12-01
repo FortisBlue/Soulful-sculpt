@@ -2,6 +2,11 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/facial-massage-ashmore",
+      "destination": "/facial-massage-mudgeeraba",
+      "permanent": true
+    },
+    {
       "source": "/book",
       "destination": "https://bookings.gettimely.com/soulfulsculptbytenielle/bb/book",
       "permanent": false
