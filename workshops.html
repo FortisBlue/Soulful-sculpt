@@ -141,6 +141,10 @@
       font-size: 11px;
     }
     .back-link:hover { color: var(--iv); }
+    .topbar-actions { display: flex; align-items: center; gap: 20px; }
+    .topbar-gift { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: rgba(249,245,240,0.8); text-decoration: none; transition: color 0.22s; }
+    .topbar-gift:hover { color: var(--iv); }
+    @media (max-width: 480px) { .topbar-gift { display: none; } }
     .topbar-brand {
       font-family: var(--serif);
       font-size: 14px;
@@ -1112,7 +1116,10 @@
   <nav class="topbar" aria-label="Workshop navigation">
     <a href="/" class="back-link">Soulful Sculpt</a>
     <a href="/" class="topbar-brand" translate="no">Soulful Sculpt</a>
-    <a href="mailto:info@soulfulsculpt.com.au?subject=Workshop%20Enquiry" class="topbar-cta">Reserve your place</a>
+    <div class="topbar-actions">
+      <a href="/giftcard" target="_blank" rel="noopener" class="topbar-gift">Gift cards</a>
+      <a href="mailto:info@soulfulsculpt.com.au?subject=Workshop%20Enquiry" class="topbar-cta">Reserve your place</a>
+    </div>
   </nav>
 
   <!-- ── HERO ─────────────────────────────────────────────── -->
@@ -1529,6 +1536,7 @@
         <li><a href="/#results">Results</a></li>
         <li><a href="/privacy">Privacy</a></li>
         <li><a href="mailto:info@soulfulsculpt.com.au">Contact</a></li>
+        <li><a href="/giftcard" target="_blank" rel="noopener">Gift Cards</a></li>
         <li><a href="https://soulfulsculpt.com.au/book" target="_blank" rel="noopener">Book a Treatment</a></li>
       </ul>
     </nav>

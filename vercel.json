@@ -20,6 +20,16 @@
       "source": "/giftcard",
       "destination": "https://bookings.gettimely.com/soulfulsculptbytenielle/bb/purchase",
       "permanent": false
+    },
+    {
+      "source": "/:slug([Gg][Ii][Ff][Tt](?:-?(?:[Cc][Aa][Rr][Dd]|[Vv][Oo][Uu][Cc][Hh][Ee][Rr])[Ss]?)?)",
+      "destination": "https://bookings.gettimely.com/soulfulsculptbytenielle/bb/purchase",
+      "permanent": false
+    },
+    {
+      "source": "/:slug([Gg][Ii][Ff][Tt](?:-?(?:[Cc][Aa][Rr][Dd]|[Vv][Oo][Uu][Cc][Hh][Ee][Rr])[Ss]?)?)/",
+      "destination": "https://bookings.gettimely.com/soulfulsculptbytenielle/bb/purchase",
+      "permanent": false
     }
   ],
   "headers": [

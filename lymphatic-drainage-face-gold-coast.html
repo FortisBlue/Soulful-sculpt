@@ -108,6 +108,10 @@
     .back-link { font-family:var(--mono); font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:rgba(249,245,240,0.52); text-decoration:none; display:flex; align-items:center; gap:8px; transition:color 0.22s; }
     .back-link::before { content:'←'; font-size:11px; }
     .back-link:hover { color:var(--iv); }
+    .topbar-actions { display: flex; align-items: center; gap: 20px; }
+    .topbar-gift { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: rgba(249,245,240,0.8); text-decoration: none; transition: color 0.22s; }
+    .topbar-gift:hover { color: var(--iv); }
+    @media (max-width: 480px) { .topbar-actions { gap: 12px; } }
     .topbar-brand { font-family:var(--serif); font-size:14px; letter-spacing:0.07em; color:rgba(249,245,240,0.7); text-decoration:none; }
     .topbar-cta { font-family:var(--mono); font-size:9px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ch); background:var(--ro); padding:11px 22px; border-radius:100px; text-decoration:none; transition:background 0.22s,transform 0.22s var(--spring); }
     .topbar-cta:hover { background:var(--te); transform:scale(1.03); }
@@ -255,7 +259,10 @@
   <nav class="topbar" aria-label="Service page navigation">
     <a href="/" class="back-link">Soulful Sculpt</a>
     <a href="/" class="topbar-brand" translate="no">Soulful Sculpt</a>
-    <a href="https://soulfulsculpt.com.au/book" class="topbar-cta">Book now</a>
+    <div class="topbar-actions">
+      <a href="/giftcard" target="_blank" rel="noopener" class="topbar-gift">Gift cards</a>
+      <a href="https://soulfulsculpt.com.au/book" class="topbar-cta">Book now</a>
+    </div>
   </nav>
 
   <section class="hero" aria-label="Facial lymphatic drainage Gold Coast">
@@ -572,6 +579,7 @@
         <li><a href="/buccal-massage-gold-coast">Buccal Massage</a></li>
         <li><a href="/jaw-release-massage-gold-coast">Jaw Release</a></li>
         <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/giftcard" target="_blank" rel="noopener">Gift Cards</a></li>
         <li><a href="https://soulfulsculpt.com.au/book" target="_blank" rel="noopener">Book Now</a></li>
       </ul>
     </nav>
