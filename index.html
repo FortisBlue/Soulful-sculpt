@@ -928,6 +928,8 @@
     .review-more:hover { opacity: 1; }
     .review-author-row { display: flex; align-items: center; gap: 10px; }
     .review-name { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ch); display: block; }
+    a.review-name { text-decoration: none; }
+    a.review-name:hover { text-decoration: underline; }
     .review-detail {
       font-family: var(--mono);
       font-size: 8px;
@@ -1941,7 +1943,7 @@
           <div id="reviews-rating" aria-live="polite"></div>
           <a
             class="see-all-reviews reveal d3"
-            href="https://www.google.com/maps/search/?api=1&amp;query=Soulful+Sculpt+by+Tenielle&amp;query_place_id=ChIJHyhUK5IbkWsRWlOLq1lK-QM"
+            href="https://search.google.com/local/reviews?placeid=ChIJHyhUK5IbkWsRWlOLq1lK-QM"
             target="_blank"
             rel="noopener"
           >See all reviews on Google</a>
@@ -2089,6 +2091,22 @@
     var PLACE_ID   = 'ChIJHyhUK5IbkWsRWlOLq1lK-QM';
     var PLACES_KEY = 'AIzaSyCfaKVseKnJmpSdICMlm8scehpL-HwNyGM';
 
+    var REVIEWS_URL = 'https://search.google.com/local/reviews?placeid=' + PLACE_ID;
+
+    function esc(t) {
+      return String(t).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function showReviewsFallback(grid) {
+      grid.innerHTML =
+        '<div class="review-card reviews-fallback">' +
+          '<p class="review-text">Read what clients say about their sessions with Tenielle on Google.</p>' +
+          '<a class="see-all-reviews" style="display:inline-flex" href="' + REVIEWS_URL + '" target="_blank" rel="noopener">Read our Google reviews</a>' +
+        '</div>';
+    }
+
     function loadReviews() {
       var grid  = document.getElementById('reviews-grid');
       var badge = document.getElementById('reviews-rating');
@@ -2096,51 +2114,53 @@
         { headers: { 'X-Goog-FieldMask': 'rating,userRatingCount,reviews' } }
       )
       .then(function (res) {
-        if (!res.ok) throw new Error('API error');
+        if (!res.ok) throw new Error('Places API ' + res.status);
         return res.json();
       })
       .then(function (data) {
-        var score  = data.rating ? data.rating.toFixed(1) : '5.0';
-        var count  = data.userRatingCount || 0;
-        var filled = Math.round(data.rating || 5);
-        var stars  = '★'.repeat(filled) + '☆'.repeat(5 - filled);
-        badge.innerHTML =
-          '<div class="rating-row">' +
-            '<span class="rating-score">' + score + '</span>' +
-            '<span style="color:var(--go);letter-spacing:2px;font-size:14px;" aria-hidden="true">' + stars + '</span>' +
-            '<span class="rating-count">' + count + ' Google reviews</span>' +
-          '</div>';
-
         var reviews = (data.reviews || [])
+          .filter(function (r) { return r.text && r.text.text; })
           .sort(function (a, b) { return new Date(b.publishTime) - new Date(a.publishTime); })
           .slice(0, 5);
+        if (!reviews.length) throw new Error('No reviews returned');
+
+        if (data.rating) {
+          var filled = Math.round(data.rating);
+          badge.innerHTML =
+            '<div class="rating-row">' +
+              '<span class="rating-score">' + data.rating.toFixed(1) + '</span>' +
+              '<span style="color:var(--go);letter-spacing:2px;font-size:14px;" aria-hidden="true">' + '★'.repeat(filled) + '☆'.repeat(5 - filled) + '</span>' +
+              '<span class="rating-count">' + (data.userRatingCount || 0) + ' Google reviews</span>' +
+            '</div>';
+        }
 
         grid.innerHTML = reviews.map(function (r) {
           var f    = Math.round(r.rating);
-          var st   = '★'.repeat(f) + '☆'.repeat(5 - f);
-          var txt  = (r.text && r.text.text) || '';
-          var name = (r.authorAttribution && r.authorAttribution.displayName) || 'Google Reviewer';
-          var date = r.relativePublishTimeDescription || '';
-
-          var hasMore    = txt.length > 200;
-          var displayTxt = hasMore ? txt.slice(0, 200).trimEnd() + '…' : txt;
-          var moreBtn    = hasMore
-            ? ' <button class="review-more" data-full="' + txt.replace(/"/g, '&quot;') + '">Read more</button>'
+          var txt  = r.text.text;
+          var att  = r.authorAttribution || {};
+          var name = esc(att.displayName || 'Google reviewer');
+          var nameHtml = /^https:\/\//.test(att.uri || '')
+            ? '<a class="review-name" href="' + esc(att.uri) + '" target="_blank" rel="noopener">' + name + '</a>'
+            : '<span class="review-name">' + name + '</span>';
+          var hasMore = txt.length > 200;
+          var shown   = hasMore ? txt.slice(0, 200).trimEnd() + '…' : txt;
+          var moreBtn = hasMore
+            ? ' <button class="review-more" data-full="' + esc(txt) + '">Read more</button>'
             : '';
 
           return '<div class="review-card reveal visible">' +
-            '<div class="review-stars" aria-label="' + f + ' out of 5 stars">' + st + '</div>' +
-            '<p class="review-text">"' + displayTxt + '"' + moreBtn + '</p>' +
+            '<div class="review-stars" aria-label="' + f + ' out of 5 stars">' + '★'.repeat(f) + '☆'.repeat(5 - f) + '</div>' +
+            '<p class="review-text">"' + esc(shown) + '"' + moreBtn + '</p>' +
             '<div class="review-author-row">' +
-              '<div><span class="review-name">' + name + '</span>' +
-              '<span class="review-detail">' + date + ' · Google Review</span></div>' +
+              '<div>' + nameHtml +
+              '<span class="review-detail">' + (r.relativePublishTimeDescription ? esc(r.relativePublishTimeDescription) + ' · ' : '') + 'Google review</span></div>' +
             '</div>' +
           '</div>';
         }).join('');
       })
       .catch(function (err) {
         console.warn('Reviews unavailable:', err);
-        grid.innerHTML = '';
+        showReviewsFallback(grid);
       });
     }
     loadReviews();
@@ -2150,7 +2170,7 @@
       if (e.target.classList.contains('review-more')) {
         var full = e.target.getAttribute('data-full');
         var p    = e.target.closest('.review-text');
-        if (p) p.innerHTML = '"' + full + '"';
+        if (p) p.textContent = '"' + full + '"';
       }
     });
 
